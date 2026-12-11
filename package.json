@@ -1,0 +1,22 @@
+{
+  "name": "shipping-strategy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Carrinho de compras com Strategy no frete e Builder na montagem do pedido",
+  "type": "module",
+  "scripts": {
+    "demo": "tsx src/demo.ts",
+    "start": "tsx src/server.ts",
+    "test": "vitest run",
+    "build": "tsc"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  }
+}

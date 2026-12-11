@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Carrinho de compras</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f3efe6;
+        --ink: #221e19;
+        --muted: #655e54;
+        --card: #fffdf8;
+        --line: #e3dacb;
+        --accent: #0e6b52;
+        --accent-ink: #ffffff;
+        --danger: #8d2f2f;
+        --shadow: 0 16px 40px rgba(60, 42, 20, 0.08);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", sans-serif;
+        line-height: 1.45;
+      }
+
+      main {
+        width: min(1040px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 32px 0 48px;
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: 2rem;
+        letter-spacing: -0.03em;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+        gap: 20px;
+        margin-top: 24px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 20px;
+      }
+
+      .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+
+      button, input, select {
+        font: inherit;
+      }
+
+      button {
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+
+      button:hover { border-color: #c9bda8; }
+
+      button[aria-pressed="true"] {
+        background: #e7f4ee;
+        border-color: #9dccb8;
+        color: var(--accent);
+      }
+
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+        padding: 10px 16px;
+      }
+
+      button.ghost {
+        border: 0;
+        background: transparent;
+        color: var(--danger);
+        padding: 0;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 12px;
+        font-size: 0.92rem;
+      }
+
+      label span, .group-title {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--muted);
+      }
+
+      input[type="text"], input[type="number"] {
+        width: 100%;
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 10px;
+        padding: 9px 10px;
+      }
+
+      .item-entry, .coupon-row {
+        display: grid;
+        gap: 8px;
+        align-items: end;
+      }
+
+      .item-entry {
+        grid-template-columns: 1.4fr 0.7fr 0.6fr auto;
+      }
+
+      .coupon-row {
+        grid-template-columns: 1fr 0.7fr;
+      }
+
+      .shipping {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .shipping label {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: 0;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+
+      .shipping input { margin: 0; }
+
+      .check {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: 4px 0 16px;
+      }
+
+      .items {
+        display: grid;
+        gap: 8px;
+        margin: 0 0 16px;
+        padding: 0;
+        list-style: none;
+      }
+
+      .items li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 8px;
+      }
+
+      .message {
+        min-height: 1.2em;
+        margin: 12px 0 0;
+        color: var(--danger);
+      }
+
+      .customer-name {
+        margin: 0;
+        font-size: 1.6rem;
+        letter-spacing: -0.03em;
+      }
+
+      .eyebrow {
+        margin: 0 0 4px;
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .breakdown {
+        width: 100%;
+        margin: 16px 0;
+        border-collapse: collapse;
+      }
+
+      .breakdown td { padding: 6px 0; }
+
+      .breakdown td:last-child { text-align: right; }
+
+      .breakdown tr.total-row td {
+        padding-top: 12px;
+        font-weight: 650;
+      }
+
+      @media (max-width: 800px) {
+        .layout { grid-template-columns: 1fr; }
+        .item-entry { grid-template-columns: 1fr 0.7fr auto; }
+        .item-entry label:first-child { grid-column: 1 / -1; }
+        main { width: min(1040px, calc(100% - 20px)); }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Carrinho de compras</h1>
+      </header>
+
+      <div class="layout">
+        <section class="card">
+          <div class="presets">
+            <button type="button" id="simple" aria-pressed="false">Compra simples</button>
+            <button type="button" id="gift" aria-pressed="false">Compra para presente</button>
+          </div>
+
+          <form id="order">
+            <label>
+              <span>Cliente</span>
+              <input id="customer" name="customer" type="text" maxlength="40" required />
+            </label>
+
+            <p class="group-title">Itens</p>
+            <ul class="items" id="item-list"></ul>
+            <div class="item-entry">
+              <label>
+                <span>Nome</span>
+                <input id="item-name" type="text" maxlength="40" />
+              </label>
+              <label>
+                <span>Preço</span>
+                <input id="item-price" type="number" min="0" step="0.01" />
+              </label>
+              <label>
+                <span>Qtd.</span>
+                <input id="item-quantity" type="number" min="1" max="99" step="1" value="1" />
+              </label>
+              <button type="button" id="add-item">Adicionar</button>
+            </div>
+
+            <p class="group-title">Frete</p>
+            <div class="shipping">
+              <label>
+                <input type="radio" name="shipping" value="standard" checked />
+                Padrão — taxa fixa de R$ 5,00
+              </label>
+              <label>
+                <input type="radio" name="shipping" value="express" />
+                Expresso — 15% do subtotal
+              </label>
+              <label>
+                <input type="radio" name="shipping" value="overnight" />
+                Noturno — taxa fixa de R$ 25,00
+              </label>
+            </div>
+
+            <div class="coupon-row">
+              <label>
+                <span>Cupom</span>
+                <input id="coupon-code" type="text" maxlength="20" />
+              </label>
+              <label>
+                <span>Desconto</span>
+                <input id="coupon-discount" type="number" min="0" step="0.01" />
+              </label>
+            </div>
+
+            <label class="check">
+              <input id="gift-wrap" type="checkbox" />
+              Embrulho para presente
+            </label>
+
+            <button class="primary" type="submit">Montar carrinho</button>
+            <p class="message" id="message" role="alert"></p>
+          </form>
+        </section>
+
+        <section class="card" id="result" aria-live="polite">
+          <p class="eyebrow" id="customer-label">Cliente</p>
+          <p class="customer-name" id="customer-name">—</p>
+          <table class="breakdown">
+            <tbody id="breakdown"></tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const state = { items: [] };
+      const money = new Intl.NumberFormat("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+      });
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      const customer = document.querySelector("#customer");
+      const itemList = document.querySelector("#item-list");
+      const message = document.querySelector("#message");
+      const simpleButton = document.querySelector("#simple");
+      const giftButton = document.querySelector("#gift");
+
+      document.querySelector("#add-item").addEventListener("click", addItem);
+      document.querySelector("#order").addEventListener("submit", submitOrder);
+      simpleButton.addEventListener("click", () => loadPreset("/api/preset/simple", simpleButton));
+      giftButton.addEventListener("click", () => loadPreset("/api/preset/gift", giftButton));
+      itemList.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        state.items.splice(Number(button.dataset.index), 1);
+        renderItems();
+      });
+
+      loadPreset("/api/preset/simple", simpleButton);
+
+      function addItem() {
+        const name = document.querySelector("#item-name").value.trim();
+        const price = document.querySelector("#item-price").value;
+        const quantity = document.querySelector("#item-quantity").value;
+        if (!name || price === "" || quantity === "") {
+          showError("Preencha nome, preço e quantidade do item.");
+          return;
+        }
+        state.items.push({
+          name,
+          price: Number(price),
+          quantity: Number(quantity),
+        });
+        document.querySelector("#item-name").value = "";
+        document.querySelector("#item-price").value = "";
+        document.querySelector("#item-quantity").value = "1";
+        showError("");
+        renderItems();
+      }
+
+      async function submitOrder(event) {
+        event.preventDefault();
+        const code = document.querySelector("#coupon-code").value.trim();
+        const discount = document.querySelector("#coupon-discount").value;
+        try {
+          const order = await post("/api/order", {
+            customer: customer.value,
+            items: state.items,
+            shipping: document.querySelector('input[name="shipping"]:checked').value,
+            coupon: code || discount !== ""
+              ? { code, discount: discount === "" ? 0 : Number(discount) }
+              : null,
+            giftWrap: document.querySelector("#gift-wrap").checked,
+          });
+          setPressed(null);
+          show(order);
+        } catch (error) {
+          showError(error.message);
+        }
+      }
+
+      async function loadPreset(url, button) {
+        try {
+          show(await post(url));
+          setPressed(button);
+        } catch (error) {
+          showError(error.message);
+        }
+      }
+
+      async function post(url, body) {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body ?? {}),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Não foi possível montar a compra.");
+        return data;
+      }
+
+      function show(order) {
+        showError("");
+        customer.value = order.customer;
+        state.items = order.items.map((item) => ({ ...item }));
+        document.querySelector(`input[name="shipping"][value="${order.shipping}"]`).checked = true;
+        document.querySelector("#coupon-code").value = order.coupon ? order.coupon.code : "";
+        document.querySelector("#coupon-discount").value = order.coupon ? order.coupon.discount : "";
+        document.querySelector("#gift-wrap").checked = order.giftWrap;
+        renderItems();
+
+        document.querySelector("#customer-name").textContent = order.customer;
+
+        const rows = order.items.map((item) => [
+          `${item.name} × ${item.quantity}`,
+          item.price * item.quantity,
+          false,
+        ]);
+        rows.push([`Frete ${order.shippingLabel}`, order.shippingCost, false]);
+        if (order.coupon) {
+          rows.push([`Cupom ${order.coupon.code}`, -order.discount, false]);
+        }
+        if (order.giftWrap) rows.push(["Embrulho para presente", null, false]);
+        rows.push(["Total", order.total, true]);
+        document.querySelector("#breakdown").innerHTML = rows
+          .map(([label, value, isTotal]) => `
+            <tr class="${isTotal ? "total-row" : ""}">
+              <td>${escapeHtml(label)}</td>
+              <td>${value === null ? "sim" : escapeHtml(money.format(value))}</td>
+            </tr>`)
+          .join("");
+      }
+
+      function renderItems() {
+        itemList.innerHTML = state.items
+          .map((item, index) => `
+            <li>
+              <span>${escapeHtml(item.name)} × ${escapeHtml(item.quantity)}</span>
+              <button class="ghost" type="button" data-index="${index}">Remover</button>
+            </li>`)
+          .join("");
+      }
+
+      function setPressed(active) {
+        simpleButton.setAttribute("aria-pressed", String(active === simpleButton));
+        giftButton.setAttribute("aria-pressed", String(active === giftButton));
+      }
+
+      function showError(text) {
+        message.textContent = text;
+      }
+    </script>
+  </body>
+</html>
